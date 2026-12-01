@@ -21,7 +21,7 @@ const categories = [
       // { title: 'About me', href: 'about.html' },
     ],
     order: [
-      // 'About me',
+      // 'about.html',
     ],
   },
   {
@@ -31,9 +31,9 @@ const categories = [
     description: '看过的一些国内外课程',
     items: [],
     order: [
-      // 按课程标题填写；新发现但未填写的课程会接在列表末尾。
-      // 'CMU 15-445：Database Systems',
-      // 'CMU11785 Introduction to Deep Learning',
+      // 按链接路径填写；新发现但未填写的课程会接在列表末尾。
+      // 'notes/DataBase%20Systems/CMU%2015-445%EF%BC%9ADatabase%20Systems/index.html',
+      // 'notes/CMU11785%20Introduction%20to%20Deep%20Learning/CMU11785%20Introduction%20to%20Deep%20Learning.html',
     ],
   },
   {
@@ -44,7 +44,7 @@ const categories = [
       // { title: 'Lesson title', href: 'lessons/example.html', action: '打开笔记 ↗' },
     ],
     order: [
-      // 'Lesson title',
+      // 'lessons/example.html',
     ],
   },
   {
@@ -55,7 +55,7 @@ const categories = [
       // { title: 'Reflection title', href: 'reflections/example.html' },
     ],
     order: [
-      // 'Reflection title',
+      // 'reflections/example.html',
     ],
   },
 ];
@@ -144,9 +144,10 @@ function fillList(list, category) {
   const rows = document.createDocumentFragment();
   const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
   const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
-  const order = new Map((category.order || []).map((title, index) => [title, index]));
+  const order = new Map((category.order || []).map((href, index) => [new URL(href, document.baseURI).href, index]));
   const items = [...category.items, ...discovered].sort((a, b) =>
-    (order.get(a.title) ?? Infinity) - (order.get(b.title) ?? Infinity));
+    (order.get(new URL(a.href, document.baseURI).href) ?? Infinity) -
+    (order.get(new URL(b.href, document.baseURI).href) ?? Infinity));
   for (const item of items) {
     const row = document.createElement('li');
     const title = document.createElement('a');
