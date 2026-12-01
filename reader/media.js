@@ -36,6 +36,7 @@ function imageViewer() {
     image.style.width = `${image.naturalWidth * scale}px`;
     image.style.height = `${image.naturalHeight * scale}px`;
     zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    stage.classList.toggle('zoomed', !fit);
   };
   const button = (label, action, ariaLabel = label) => {
     const b = element('button', '', label); b.type = 'button'; b.setAttribute('aria-label', ariaLabel); b.addEventListener('click', action); controls.append(b); return b;
@@ -49,6 +50,36 @@ function imageViewer() {
   toolbar.append(title, controls); stage.append(image); dialog.append(toolbar, stage); document.body.append(dialog);
   image.addEventListener('load', apply);
   image.addEventListener('dblclick', () => { fit = !fit; if (!fit) scale = 1; apply(); });
+  stage.addEventListener('wheel', event => {
+    if (!image.naturalWidth) return;
+    event.preventDefault();
+    const previousScale = scale;
+    const nextScale = Math.min(8, Math.max(.1, scale * Math.exp(-event.deltaY * .0015)));
+    const rect = stage.getBoundingClientRect();
+    const anchorX = event.clientX - rect.left + stage.scrollLeft;
+    const anchorY = event.clientY - rect.top + stage.scrollTop;
+    fit = false; scale = nextScale; apply();
+    const ratio = nextScale / previousScale;
+    stage.scrollLeft = anchorX * ratio - (event.clientX - rect.left);
+    stage.scrollTop = anchorY * ratio - (event.clientY - rect.top);
+    stage.classList.toggle('zoomed', scale > 1);
+  }, { passive: false });
+  let drag;
+  stage.addEventListener('pointerdown', event => {
+    if (fit || event.button !== 0) return;
+    drag = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.classList.add('dragging');
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove', event => {
+    if (!drag) return;
+    stage.scrollLeft = drag.left - (event.clientX - drag.x);
+    stage.scrollTop = drag.top - (event.clientY - drag.y);
+  });
+  const stopDragging = () => { drag = undefined; stage.classList.remove('dragging'); };
+  stage.addEventListener('pointerup', stopDragging);
+  stage.addEventListener('pointercancel', stopDragging);
+  stage.addEventListener('lostpointercapture', stopDragging);
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { document.body.style.overflow = previousOverflow; previousFocus?.focus({ preventScroll: true }); });
   window.addEventListener('resize', () => { if (dialog.open && fit) apply(); });
@@ -100,8 +131,32 @@ function enhanceNote(article) {
     pre.replaceWith(block); block.append(header, pre); header.append(label, copy);
   }
 }
+
+async function renderMath(article) {
+  const formulas = [...article.querySelectorAll('.math-render')];
+  if (!formulas.length) return;
+  window.MathJax = { startup: { typeset: false }, tex: { packages: { '[+]': ['ams'] } } };
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+  script.async = true;
+  script.onload = async () => {
+    await MathJax.startup.promise;
+    for (const formula of formulas) {
+      const display = formula.classList.contains('math-display');
+      const rendered = await MathJax.tex2chtmlPromise(formula.dataset.tex, { display });
+      formula.replaceChildren(rendered);
+    }
+  };
+  script.onerror = () => formulas.forEach(formula => {
+    formula.textContent = formula.dataset.tex;
+    formula.classList.add('math-unavailable');
+  });
+  document.head.append(script);
+}
+
 const article = document.querySelector('.markdown-body');
 enhanceNote(article);
+renderMath(article);
 for (const link of article.querySelectorAll('a.pdf-link')) {
   const preview = element('span', 'pdf-preview');
   const frame = element('iframe', 'pdf-frame');

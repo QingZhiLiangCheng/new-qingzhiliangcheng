@@ -8,7 +8,7 @@ const defaultCategoryButton = document.querySelector('#default-category');
 const history = [];
 let historyIndex = 0;
 
-// 在这里填写分类名称、命令和列表内容。页面只显示这些手写数据。
+// 手写入口优先显示。syncCourses 会补上笔记目录中的课程。
 const categories = [
   {
     command: 'about',
@@ -22,10 +22,9 @@ const categories = [
   {
     command: 'courses',
     label: 'Courses',
+    syncCourses: true,
     description: '看过的一些国内外课程',
-    items: [
-       { title: 'Course title', href: 'notes/course.html' },
-    ],
+    items: [],
   },
   {
     command: 'lcu lessons',
@@ -74,6 +73,35 @@ function makePrompt() {
   return prompt;
 }
 
+let courses = JSON.parse(document.getElementById('course-catalog')?.textContent || '[]');
+let refreshing = false;
+let pollTimer;
+
+async function refreshCourses() {
+  if (refreshing || location.protocol === 'file:') return;
+  clearTimeout(pollTimer);
+  if (!output.querySelector('[data-course-list]')) return;
+  refreshing = true;
+  let preview = false;
+  try {
+    const response = await fetch('courses.json', { cache: 'no-cache' });
+    preview = response.headers.has('X-Course-Preview');
+    if (!response.ok) return;
+    const next = await response.json();
+    if (JSON.stringify(next) !== JSON.stringify(courses)) {
+      courses = next;
+      for (const list of output.querySelectorAll('[data-course-list]')) {
+        fillList(list, categories.find(category => category.command === list.dataset.courseList));
+      }
+    }
+  } catch (error) {
+    console.warn('课程目录暂时无法更新', error);
+  } finally {
+    refreshing = false;
+    if (preview) pollTimer = setTimeout(refreshCourses, 2000);
+  }
+}
+
 function renderList(category) {
   const result = document.createElement('div');
   result.className = 'result';
@@ -90,7 +118,17 @@ function renderList(category) {
 
   const list = document.createElement('ul');
   list.className = 'link-list';
-  for (const item of category.items) {
+  if (category.syncCourses) list.dataset.courseList = category.command;
+  fillList(list, category);
+  result.append(list);
+  return result;
+}
+
+function fillList(list, category) {
+  const rows = document.createDocumentFragment();
+  const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
+  const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
+  for (const item of [...category.items, ...discovered]) {
     const row = document.createElement('li');
     const title = document.createElement('a');
     title.href = item.href;
@@ -102,10 +140,9 @@ function renderList(category) {
       action.textContent = item.action;
       row.append(action);
     }
-    list.append(row);
+    rows.append(row);
   }
-  result.append(list);
-  return result;
+  list.replaceChildren(rows);
 }
 
 function renderHelp() {
@@ -149,6 +186,7 @@ function runCommand(raw) {
   const category = categories.find(({ command }) => command.toLowerCase() === normalized);
   if (category) {
     output.append(renderList(category));
+    if (category.syncCourses) refreshCourses();
   } else if (normalized === 'help') {
     output.append(renderHelp());
   } else {

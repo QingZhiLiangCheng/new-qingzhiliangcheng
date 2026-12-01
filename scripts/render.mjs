@@ -18,6 +18,30 @@ export const pagePath = file => 'notes/' + file.replace(/\.md$/i, '.html');
 const urlPath = value => value.split('/').map(encodeURIComponent).join('/');
 const relative = (page, file) => urlPath(path.relative(path.dirname(page), file));
 
+md.block.ruler.before('fence', 'math_block', (state, startLine, endLine, silent) => {
+  if (state.sCount[startLine] - state.blkIndent >= 4) return false;
+  const start = state.src.slice(state.bMarks[startLine] + state.tShift[startLine], state.eMarks[startLine]).trim();
+  const closing = start === '$$' ? '$$' : start === '\\[' ? '\\]' : '';
+  if (!closing) return false;
+  let endLineIndex = startLine + 1;
+  while (endLineIndex < endLine) {
+    const line = state.src.slice(state.bMarks[endLineIndex] + state.tShift[endLineIndex], state.eMarks[endLineIndex]).trim();
+    if (line === closing) break;
+    endLineIndex++;
+  }
+  if (endLineIndex >= endLine || silent) return endLineIndex < endLine;
+  const tex = [];
+  for (let line = startLine + 1; line < endLineIndex; line++) {
+    tex.push(state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]));
+  }
+  const token = state.push('math_block', '', 0);
+  token.block = true;
+  token.map = [startLine, endLineIndex + 1];
+  token.meta = { tex: tex.join('\n').trim() };
+  state.line = endLineIndex + 1;
+  return true;
+}, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
+
 export function makeIndex(files) {
   const exact = new Set(files);
   const names = new Map();
@@ -65,6 +89,38 @@ md.inline.ruler.before('link', 'wiki', (state, silent) => {
   state.pos += match[0].length;
   return true;
 });
+
+md.inline.ruler.before('escape', 'math', (state, silent) => {
+  const source = state.src.slice(state.pos);
+  const opening = source.startsWith('$$') ? '$$'
+    : source.startsWith('\\[') ? '\\['
+    : source.startsWith('\\(') ? '\\('
+    : source.startsWith('$') ? '$' : '';
+  if (!opening) return false;
+  const closing = opening === '$$' ? '$$' : opening === '\\[' ? '\\]' : opening === '\\(' ? '\\)' : '$';
+  const start = state.pos + opening.length;
+  const end = state.src.indexOf(closing, start);
+  if (end < start || (opening.length === 1 && end === start)) return false;
+  const tex = state.src.slice(start, end).trim();
+  if (!tex || (opening.length === 1 && (/^\s/.test(state.src[start]) || /\s$/.test(state.src[end - 1])))) return false;
+  if (!silent) {
+    const token = state.push('math', '', 0);
+    token.meta = { tex, display: opening === '$$' || opening === '\\[' };
+  }
+  state.pos = end + closing.length;
+  return true;
+});
+
+md.renderer.rules.math = (tokens, i) => {
+  const { tex, display } = tokens[i].meta;
+  const content = escape(tex).replaceAll('"', '&quot;');
+  return '<span class="math-render' + (display ? ' math-display' : '') + '" data-tex="' + content + '"></span>';
+};
+
+md.renderer.rules.math_block = (tokens, i) => {
+  const content = escape(tokens[i].meta.tex).replaceAll('"', '&quot;');
+  return '<div class="math-render math-display" data-tex="' + content + '"></div>\n';
+};
 
 md.renderer.rules.wiki = (tokens, i, options, env) => {
   const { target, alias, embed } = tokens[i].meta;
@@ -120,6 +176,9 @@ export function renderPage(source, env) {
   }
   const html = md.renderer.render(tokens, md.options, env);
   const site = file => relative(env.page, file);
+  const remaining = (env.courseChildren || []).filter(file => !html.includes('href="' + site(pagePath(file)) + '"'));
+  const moreNotes = remaining.length ? '<nav aria-label="课程笔记"><ul>' + remaining.map(file =>
+    '<li><a href="' + site(pagePath(file)) + '">' + escape(path.parse(file).name) + '</a></li>').join('') + '</ul></nav>' : '';
   const heading = tokens[0]?.tag === 'h1' ? '' : '<h1>' + escape(title) + '</h1>';
   const nav = (env.neighbors || []).map(({ file, label }) =>
     '<a href="' + relative(env.page, pagePath(file)) + '">' + label + '：' +
@@ -130,7 +189,7 @@ export function renderPage(source, env) {
 <link rel="stylesheet" href="${site('style.css')}"><link rel="stylesheet" href="${site('reader/notes.css')}">
 <script defer src="${site('reader/media.js')}"></script></head>
 <body><main class="note-page"><nav><a href="${site('index.html')}">← 返回终端</a></nav>
-<article class="markdown-body">${heading}${html}</article>
+<article class="markdown-body">${heading}${html}${moreNotes}</article>
 ${nav ? '<nav class="note-pagination" aria-label="同目录笔记">' + nav + '</nav>' : ''}
 </main></body></html>\n`;
 }

@@ -26,6 +26,18 @@ export function build() {
   const assets = walk(assetsDir).filter(file => !/\.md$/i.test(file));
   const findNote = makeIndex(notes);
   const findAsset = makeIndex(assets);
+  // A folder's eponymous note is its course landing page. Otherwise expose
+  // individual notes so a newly published folder works without any setup.
+  const courseItems = [];
+  const courseChildren = new Map();
+  const groups = Map.groupBy(notes, file => file.includes('/') ? file.split('/')[0] : '');
+  for (const [folder, members] of groups) {
+    const home = folder && members.find(file => file.toLowerCase() === (folder + '/' + folder + '.md').toLowerCase());
+    if (home) courseChildren.set(home, members.filter(file => file !== home));
+    for (const file of home ? [home] : members) {
+      courseItems.push({ title: path.posix.parse(file).name, href: pagePath(file).split('/').map(encodeURIComponent).join('/'), action: '打开笔记 ↗' });
+    }
+  }
   const folders = Map.groupBy(notes, file => path.posix.dirname(file));
   const files = new Set();
   function destination(file) {
@@ -41,11 +53,17 @@ export function build() {
         { file: siblings[i - 1], label: '上一篇' },
         { file: siblings[i + 1], label: '下一篇' },
       ].filter(neighbor => neighbor.file);
-      const html = renderPage(fs.readFileSync(path.join(notesDir, file), 'utf8'), { file, page, findNote, findAsset, neighbors });
+      const html = renderPage(fs.readFileSync(path.join(notesDir, file), 'utf8'), { file, page, findNote, findAsset, neighbors, courseChildren: courseChildren.get(file) });
       fs.writeFileSync(destination(page), html);
     }
   }
   for (const file of publicFiles) fs.copyFileSync(path.join(root, file), destination(file));
+  const catalog = JSON.stringify(courseItems);
+  fs.writeFileSync(destination('courses.json'), catalog);
+  // Also include the catalog for a static site opened directly from dist/.
+  const index = path.join(dist, 'index.html');
+  fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace('<!-- course catalog -->',
+    () => '<script id="course-catalog" type="application/json">' + catalog.replaceAll('<', '\\u003c') + '</script>'));
   for (const file of assets) fs.copyFileSync(path.join(assetsDir, file), destination('img/user/' + file));
   if (fs.existsSync(cache)) {
     for (const old of JSON.parse(fs.readFileSync(cache, 'utf8'))) {

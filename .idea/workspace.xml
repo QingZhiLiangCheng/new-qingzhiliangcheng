@@ -4,13 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/app.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/data.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/paper-grain.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/shell.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
+    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="init: init my new website.">
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/reader/media.js" beforeDir="false" afterPath="$PROJECT_DIR$/reader/media.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/reader/notes.css" beforeDir="false" afterPath="$PROJECT_DIR$/reader/notes.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/build.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/build.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/render.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/render.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/server.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/server.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/static.js" beforeDir="false" afterPath="$PROJECT_DIR$/static.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/render.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/render.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,23 +31,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;JavaScript 调试.index.html.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/QingZhiLiangCheng/website/new-web&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;terminal&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JavaScript 调试.index.html.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "D:/QingZhiLiangCheng/website/new-web",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "terminal",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\QingZhiLiangCheng\website\new-web" />
@@ -65,11 +69,35 @@
       <option name="presentableId" value="Default" />
       <updated>1796125872720</updated>
       <workItem from="1796125874135" duration="1355000" />
-      <workItem from="1796129256332" duration="4191000" />
+      <workItem from="1796129256332" duration="5864000" />
     </task>
+    <task id="LOCAL-00001" summary="init: init my new website.">
+      <option name="closed" value="true" />
+      <created>1796138579395</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796138579395</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="init: init my new website." />
+    <option name="LAST_COMMIT_MESSAGE" value="init: init my new website." />
   </component>
 </project>

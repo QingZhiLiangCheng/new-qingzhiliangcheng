@@ -18,6 +18,9 @@ body { height: auto; overflow: auto; padding: 0; min-width: 0; }
 .markdown-body h2, .markdown-body h3, .markdown-body h4 { color: var(--purple); margin-top: 32px; }
 .markdown-body blockquote { border-left: 3px solid var(--line); margin: 18px 0; padding-left: 18px; }
 .markdown-body table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.math-render { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.math-display { display: block; margin: 24px 0; text-align: center; }
+.math-unavailable { display: inline-block; color: var(--muted); font-family: 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap; }
 .markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 8px; }
 .markdown-body .pdf-link { display: inline-block; padding: 8px 0; }
 .note-pagination { border-top: 1px solid var(--line); padding-top: 20px; }
@@ -49,4 +52,6 @@ body { height: auto; overflow: auto; padding: 0; min-width: 0; }
 .zoom-label { min-width: 45px; text-align: center; font-size: 12px; }
 .image-stage { flex: 1; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: contain; }
 .image-stage img { display: block; margin: auto; max-width: none; user-select: none; }
+.image-stage.zoomed { cursor: grab; }
+.image-stage.dragging { cursor: grabbing; }
 @media (max-width: 600px) { .note-page { padding: 0 12px; } .markdown-body { font-size: 16px; line-height: 1.95; } .markdown-body img { max-height: 360px; } }

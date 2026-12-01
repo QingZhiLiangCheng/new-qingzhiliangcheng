@@ -26,6 +26,10 @@ http.createServer((req, res) => {
     if (!files.has(file)) { res.writeHead(404).end(); return; }
     res.setHeader('Content-Type', types[path.extname(file).toLowerCase()] || 'application/octet-stream');
     res.setHeader('Cache-Control', 'no-store');
+    if (file === 'courses.json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('X-Course-Preview', '1');
+    }
     const stream = fs.createReadStream(path.join(root, 'dist', file));
     stream.on('error', () => res.destroy());
     stream.pipe(res);

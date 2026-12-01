@@ -23,3 +23,20 @@ test('嵌套笔记能解析插件附件路径、同目录双链和 PDF', () => {
   assert.ok(html.includes('<code>[[索引]]</code>'));
   assert.ok(!html.includes('隐藏元数据') && !html.includes('<script>alert'));
 });
+
+test('笔记公式输出为可由 MathJax 排版的节点并保留代码中的定界符', () => {
+  const env = { file: '数学.md', page: 'notes/数学.html', findNote: makeIndex([]), findAsset: makeIndex([]) };
+  const html = renderPage([
+    '行内公式 $x_i^2$ 和 \\(a+b\\)。',
+    '',
+    '$$',
+    '\\sum_{i=1}^{n} x_i',
+    '$$',
+    '',
+    '`$not-math$`',
+  ].join('\n'), env);
+  assert.match(html, /<span class="math-render" data-tex="x_i\^2"><\/span>/);
+  assert.match(html, /<span class="math-render" data-tex="a\+b"><\/span>/);
+  assert.ok(html.includes('<div class="math-render math-display" data-tex="\\sum_{i=1}^{n} x_i"></div>'));
+  assert.ok(html.includes('<code>$not-math$</code>'));
+});
