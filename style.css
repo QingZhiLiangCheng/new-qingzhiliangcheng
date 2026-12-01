@@ -83,7 +83,7 @@ a:focus-visible { outline: 1px dashed var(--text); outline-offset: 3px; }
   list-style: none;
 }
 .link-list li { display: grid; grid-template-columns: minmax(250px, 390px) minmax(120px, max-content); gap: 16px; margin: 8px 0; }
-.link-list a { width: fit-content; }
+.link-list a { width: fit-content; white-space: nowrap; }
 .final-prompt { margin-top: 24px; }
 .error { color: #b04444; }
 #command-form { display: flex; align-items: baseline; min-height: 25px; margin-top: 12px; }
