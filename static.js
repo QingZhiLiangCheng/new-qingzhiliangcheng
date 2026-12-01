@@ -20,6 +20,9 @@ const categories = [
     items: [
       // { title: 'About me', href: 'about.html' },
     ],
+    order: [
+      // 'About me',
+    ],
   },
   {
     command: 'courses',
@@ -27,6 +30,11 @@ const categories = [
     syncCourses: true,
     description: '看过的一些国内外课程',
     items: [],
+    order: [
+      // 按课程标题填写；新发现但未填写的课程会接在列表末尾。
+      // 'CMU 15-445：Database Systems',
+      // 'CMU11785 Introduction to Deep Learning',
+    ],
   },
   {
     command: 'lcu lessons',
@@ -35,6 +43,9 @@ const categories = [
     items: [
       // { title: 'Lesson title', href: 'lessons/example.html', action: '打开笔记 ↗' },
     ],
+    order: [
+      // 'Lesson title',
+    ],
   },
   {
     command: 'reflections',
@@ -42,6 +53,9 @@ const categories = [
     description: '',
     items: [
       // { title: 'Reflection title', href: 'reflections/example.html' },
+    ],
+    order: [
+      // 'Reflection title',
     ],
   },
 ];
@@ -130,7 +144,10 @@ function fillList(list, category) {
   const rows = document.createDocumentFragment();
   const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
   const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
-  for (const item of [...category.items, ...discovered]) {
+  const order = new Map((category.order || []).map((title, index) => [title, index]));
+  const items = [...category.items, ...discovered].sort((a, b) =>
+    (order.get(a.title) ?? Infinity) - (order.get(b.title) ?? Infinity));
+  for (const item of items) {
     const row = document.createElement('li');
     const title = document.createElement('a');
     title.href = item.href;
