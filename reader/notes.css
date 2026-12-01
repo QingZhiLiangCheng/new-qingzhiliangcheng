@@ -9,7 +9,10 @@ body { height: auto; overflow: auto; padding: 0; min-width: 0; }
 .note-tools, .note-pagination { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 24px 0; }
 .markdown-body { margin-top: 30px; font: 17px/2 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif; }
 .markdown-body p { white-space: normal; margin: 20px 0; }
+.note-metadata { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.note-metadata strong { color: var(--text); font-weight: 600; }
 .markdown-body img { display: block; max-width: 100%; max-height: 460px; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid var(--line); border-radius: 3px; }
+.markdown-body iframe { display: block; max-width: 100%; margin: 24px 0; }
 .note-image-link { display: block; width: fit-content; max-width: min(100%, 640px); margin: 24px auto; cursor: zoom-in; }
 .note-image-link:hover img { border-color: var(--purple); box-shadow: 0 3px 16px #00000012; }
 .markdown-body pre { overflow: auto; padding: 18px; border: 1px solid var(--line); background: #8888880a; line-height: 1.65; }

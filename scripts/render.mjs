@@ -11,12 +11,46 @@ for (const [name, language] of Object.entries({ sql, python, cpp, bash, javascri
   hljs.registerLanguage(name, language);
 }
 
-const md = new MarkdownIt({ html: false, breaks: true });
+const md = new MarkdownIt({ html: true, breaks: true });
 const escape = md.utils.escapeHtml;
 const imageFile = /\.(?:png|jpe?g|gif|webp|avif|svg|bmp)$/i;
 export const pagePath = file => 'notes/' + file.replace(/\.md$/i, '.html');
 const urlPath = value => value.split('/').map(encodeURIComponent).join('/');
 const relative = (page, file) => urlPath(path.relative(path.dirname(page), file));
+
+function splitFrontmatter(source) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
+  if (!match) return { metadata: {}, body: source };
+  let metadata = {};
+  const content = match[1].trim();
+  if (content.startsWith('{')) {
+    try { metadata = JSON.parse(content); } catch { metadata = {}; }
+  } else {
+    for (const key of ['created', 'updated']) {
+      const value = new RegExp('^' + key + ':\\s*[\\x22\\x27]?([^\\x22\\x27\\r\\n]+)', 'm').exec(content)?.[1]?.trim();
+      if (value) metadata[key] = value;
+    }
+  }
+  return { metadata, body: source.slice(match[0].length) };
+}
+
+function displayDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(date);
+}
+
+function embedLocalPdfs(body) {
+  return body.replace(/<iframe\b([^>]*)>(?:[\s\S]*?)<\/iframe\s*>/gi, (iframe, attrs) => {
+    const src = /\bsrc\s*=\s*(["'])(.*?)\1/i.exec(attrs)?.[2];
+    if (!src || !/\.pdf(?:[?#]|$)/i.test(src)) return iframe;
+    const title = /\btitle\s*=\s*(["'])(.*?)\1/i.exec(attrs)?.[2];
+    return `![[${src}${title ? '|' + title : ''}]]`;
+  });
+}
 
 md.block.ruler.before('fence', 'math_block', (state, startLine, endLine, silent) => {
   if (state.sCount[startLine] - state.blkIndent >= 4) return false;
@@ -161,8 +195,8 @@ md.renderer.rules.fence = (tokens, i) => {
 };
 
 export function renderPage(source, env) {
-  const body = source.replace(/^\uFEFF/, '').replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
-  const tokens = md.parse(body, env);
+  const { metadata, body: sourceBody } = splitFrontmatter(source.replace(/^\uFEFF/, ''));
+  const tokens = md.parse(embedLocalPdfs(sourceBody), env);
   let title = path.basename(env.file).replace(/\.md$/i, '');
   const ids = new Set();
   for (const [i, token] of tokens.entries()) {
@@ -180,6 +214,14 @@ export function renderPage(source, env) {
   const moreNotes = remaining.length ? '<nav aria-label="课程笔记"><ul>' + remaining.map(file =>
     '<li><a href="' + site(pagePath(file)) + '">' + escape(path.parse(file).name) + '</a></li>').join('') + '</ul></nav>' : '';
   const heading = tokens[0]?.tag === 'h1' ? '' : '<h1>' + escape(title) + '</h1>';
+  const dates = [['created', '创建时间'], ['updated', '修改时间']]
+    .filter(([key]) => metadata[key])
+    .map(([key, label]) => '<span><strong>' + label + '</strong> ' + escape(displayDate(metadata[key])) + '</span>')
+    .join('');
+  const noteMetadata = dates ? '<div class="note-metadata">' + dates + '</div>' : '';
+  const article = tokens[0]?.tag === 'h1'
+    ? html.replace('</h1>', '</h1>' + noteMetadata)
+    : heading + noteMetadata + html;
   const nav = (env.neighbors || []).map(({ file, label }) =>
     '<a href="' + relative(env.page, pagePath(file)) + '">' + label + '：' +
     escape(path.basename(file).replace(/\.md$/i, '')) + '</a>').join(' ');
@@ -189,7 +231,7 @@ export function renderPage(source, env) {
 <link rel="stylesheet" href="${site('style.css')}"><link rel="stylesheet" href="${site('reader/notes.css')}">
 <script defer src="${site('reader/media.js')}"></script></head>
 <body><main class="note-page"><nav><a href="${site('index.html')}">← 返回终端</a></nav>
-<article class="markdown-body">${heading}${html}${moreNotes}</article>
+<article class="markdown-body">${article}${moreNotes}</article>
 ${nav ? '<nav class="note-pagination" aria-label="同目录笔记">' + nav + '</nav>' : ''}
 </main></body></html>\n`;
 }
