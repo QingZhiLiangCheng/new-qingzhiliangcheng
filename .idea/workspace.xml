@@ -4,8 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="feat: 尝试修复在netifly上不渲染courses list错误的问题">
+    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="feat: 修复pdf,视频不能渲染的问题，新增创建时间和修改时间">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/reader/media.js" beforeDir="false" afterPath="$PROJECT_DIR$/reader/media.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/reader/notes.css" beforeDir="false" afterPath="$PROJECT_DIR$/reader/notes.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/build.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/build.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/render.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/render.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/render.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/render.test.mjs" afterDir="false" />
     </list>
@@ -63,7 +66,7 @@
       <option name="presentableId" value="Default" />
       <updated>1796125872720</updated>
       <workItem from="1796125874135" duration="1355000" />
-      <workItem from="1796129256332" duration="7837000" />
+      <workItem from="1796129256332" duration="10605000" />
     </task>
     <task id="LOCAL-00001" summary="init: init my new website.">
       <option name="closed" value="true" />
@@ -97,7 +100,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796141615832</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="feat: 修复pdf,视频不能渲染的问题，新增创建时间和修改时间">
+      <option name="closed" value="true" />
+      <created>1796142287418</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796142287418</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -119,6 +130,7 @@
     <MESSAGE value="feat: 修改不实时渲染courses列表的问题" />
     <MESSAGE value="feat: 尝试修复在netifly上不渲染courses list的问题" />
     <MESSAGE value="feat: 尝试修复在netifly上不渲染courses list错误的问题" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: 尝试修复在netifly上不渲染courses list错误的问题" />
+    <MESSAGE value="feat: 修复pdf,视频不能渲染的问题，新增创建时间和修改时间" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 修复pdf,视频不能渲染的问题，新增创建时间和修改时间" />
   </component>
 </project>

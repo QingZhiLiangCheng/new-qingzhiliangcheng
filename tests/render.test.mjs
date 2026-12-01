@@ -59,10 +59,41 @@ test('本地 PDF iframe 转为内嵌预览，并显示 frontmatter 创建与修�
     '<iframe width="100%" height="400" src="https://www.youtube.com/embed/DJ5u5HrbcMk" title="YouTube video player"></iframe>',
   ].join('\n'), env);
   assert.match(html, /class="note-metadata"/);
-  assert.match(html, /创建时间/);
-  assert.match(html, /修改时间/);
+  assert.ok(html.includes('<span>创建时间</span><time datetime="2025-01-22T09:02:22.430+08:00">2025-01-22</time>'));
+  assert.ok(html.includes('<span>修改时间</span><time datetime="2025-07-12T13:50:57.160+08:00">2025-07-12</time>'));
+  assert.ok(html.includes('<time datetime="2025-01-22T09:02:22.430+08:00">2025-01-22</time>'));
   assert.match(html, /href="\.\.\/\.\.\/img\/user\/accessory\/03-storage1\.pdf" class="pdf-link"/);
   assert.ok(html.includes('03-storage1.pdf · 打开 PDF'));
   assert.ok(html.includes('<iframe width="100%" height="400" src="https://www.youtube.com/embed/DJ5u5HrbcMk" title="YouTube video player"></iframe>'));
   assert.ok(!html.includes('&lt;iframe'));
+  assert.ok(html.includes('<section class="giscus-comments" aria-label="评论"><div id="giscus"></div></section>'));
+  assert.ok(html.indexOf('class="note-pagination"') < html.indexOf('class="giscus-comments"'));
+});
+
+test('dg-pinned 页面不生成 Giscus 评论区', () => {
+  const env = {
+    file: '置顶.md', page: 'notes/置顶.html', findNote: makeIndex([]), findAsset: makeIndex([]),
+    neighbors: [{ file: '上一篇.md', label: '上一篇' }, { file: '下一篇.md', label: '下一篇' }],
+  };
+  const html = renderPage(['---', 'dg-pinned: true', '---', '# 置顶'].join('\n'), env);
+  assert.ok(!html.includes('id="giscus"'));
+  assert.ok(!html.includes('class="note-pagination"'));
+  assert.ok(!html.includes('上一篇：') && !html.includes('下一篇：'));
+});
+
+test('启用原始 HTML 并渲染没有 frontmatter 时间的文件时间', () => {
+  const env = {
+    file: '视频笔记.md', page: 'notes/视频笔记.html', findNote: makeIndex([]), findAsset: makeIndex([]),
+    dates: { created: '2024-01-02T00:00:00.000Z', updated: '2025-03-04T00:00:00.000Z' },
+  };
+  const html = renderPage([
+    '# 视频', '',
+    '<video controls width="640"><source src="/img/user/demo.mp4" type="video/mp4"></video>',
+    '',
+    '<iframe src="https://player.bilibili.com/player.html?id=123" title="视频播放" allowfullscreen></iframe>',
+  ].join('\n'), env);
+  assert.ok(html.includes('<video controls width="640"><source src="/img/user/demo.mp4" type="video/mp4"></video>'));
+  assert.ok(html.includes('<iframe src="https://player.bilibili.com/player.html?id=123" title="视频播放" allowfullscreen></iframe>'));
+  assert.ok(html.includes('<time datetime="2024-01-02T00:00:00.000Z">2024-01-02</time>'));
+  assert.ok(html.includes('<time datetime="2025-03-04T00:00:00.000Z">2025-03-04</time>'));
 });

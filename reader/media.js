@@ -166,3 +166,31 @@ for (const link of article.querySelectorAll('a.pdf-link')) {
   link.replaceWith(preview);
   preview.append(link, frame);
 }
+
+const giscusConfig = {
+  repo: 'QingZhiLiangCheng/new-qingzhiliangcheng',
+  repoId: 'R_kgDOWC4qog',
+  category: 'General',
+  categoryId: 'DIC_kwDOWC4qos4DMaYm',
+};
+const giscusTarget = document.querySelector('#giscus');
+if (giscusTarget && giscusConfig.repoId && giscusConfig.categoryId) {
+  const script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.dataset.repo = giscusConfig.repo;
+  script.dataset.repoId = giscusConfig.repoId;
+  script.dataset.category = giscusConfig.category;
+  script.dataset.categoryId = giscusConfig.categoryId;
+  script.dataset.mapping = 'pathname';
+  script.dataset.strict = '0';
+  script.dataset.reactionsEnabled = '1';
+  script.dataset.emitMetadata = '0';
+  script.dataset.inputPosition = 'top';
+  script.dataset.theme = 'light';
+  script.dataset.lang = 'zh-CN';
+  giscusTarget.append(script);
+} else {
+  giscusTarget?.closest('.giscus-comments')?.remove();
+}

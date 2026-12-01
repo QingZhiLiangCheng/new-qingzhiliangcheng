@@ -26,9 +26,9 @@ function splitFrontmatter(source) {
   if (content.startsWith('{')) {
     try { metadata = JSON.parse(content); } catch { metadata = {}; }
   } else {
-    for (const key of ['created', 'updated']) {
+    for (const key of ['created', 'updated', 'dg-pinned']) {
       const value = new RegExp('^' + key + ':\\s*[\\x22\\x27]?([^\\x22\\x27\\r\\n]+)', 'm').exec(content)?.[1]?.trim();
-      if (value) metadata[key] = value;
+      if (value) metadata[key] = key === 'dg-pinned' ? value.toLowerCase() === 'true' : value;
     }
   }
   return { metadata, body: source.slice(match[0].length) };
@@ -37,10 +37,11 @@ function splitFrontmatter(source) {
 function displayDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return new Intl.DateTimeFormat('zh-CN', {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).format(date);
+  }).formatToParts(date);
+  const fields = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${fields.year}-${fields.month}-${fields.day}`;
 }
 
 function embedLocalPdfs(body) {
@@ -195,7 +196,8 @@ md.renderer.rules.fence = (tokens, i) => {
 };
 
 export function renderPage(source, env) {
-  const { metadata, body: sourceBody } = splitFrontmatter(source.replace(/^\uFEFF/, ''));
+  const { metadata: frontmatter, body: sourceBody } = splitFrontmatter(source.replace(/^\uFEFF/, ''));
+  const metadata = { ...env.dates, ...frontmatter };
   const tokens = md.parse(embedLocalPdfs(sourceBody), env);
   let title = path.basename(env.file).replace(/\.md$/i, '');
   const ids = new Set();
@@ -214,17 +216,23 @@ export function renderPage(source, env) {
   const moreNotes = remaining.length ? '<nav aria-label="课程笔记"><ul>' + remaining.map(file =>
     '<li><a href="' + site(pagePath(file)) + '">' + escape(path.parse(file).name) + '</a></li>').join('') + '</ul></nav>' : '';
   const heading = tokens[0]?.tag === 'h1' ? '' : '<h1>' + escape(title) + '</h1>';
-  const dates = [['created', '创建时间'], ['updated', '修改时间']]
+  const dates = [['created', 'created', '创建时间'], ['updated', 'updated', '修改时间']]
     .filter(([key]) => metadata[key])
-    .map(([key, label]) => '<span><strong>' + label + '</strong> ' + escape(displayDate(metadata[key])) + '</span>')
+    .map(([key, kind, label]) => {
+      const date = displayDate(metadata[key]);
+      return '<span class="note-date note-date-' + kind + '">' +
+        '<span class="note-calendar" aria-hidden="true"></span><span>' + label + '</span><time datetime="' + escape(metadata[key]) + '">' + escape(date) + '</time></span>';
+    })
     .join('');
   const noteMetadata = dates ? '<div class="note-metadata">' + dates + '</div>' : '';
   const article = tokens[0]?.tag === 'h1'
     ? html.replace('</h1>', '</h1>' + noteMetadata)
     : heading + noteMetadata + html;
-  const nav = (env.neighbors || []).map(({ file, label }) =>
+  const pinned = metadata['dg-pinned'] === true;
+  const nav = (pinned ? [] : env.neighbors || []).map(({ file, label }) =>
     '<a href="' + relative(env.page, pagePath(file)) + '">' + label + '：' +
     escape(path.basename(file).replace(/\.md$/i, '')) + '</a>').join(' ');
+  const comments = pinned ? '' : '<section class="giscus-comments" aria-label="评论"><div id="giscus"></div></section>';
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} · 情栀凉橙的小破站</title>
@@ -233,5 +241,6 @@ export function renderPage(source, env) {
 <body><main class="note-page"><nav><a href="${site('index.html')}">← 返回终端</a></nav>
 <article class="markdown-body">${article}${moreNotes}</article>
 ${nav ? '<nav class="note-pagination" aria-label="同目录笔记">' + nav + '</nav>' : ''}
+${comments}
 </main></body></html>\n`;
 }

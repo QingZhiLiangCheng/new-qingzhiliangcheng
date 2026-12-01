@@ -9,8 +9,13 @@ body { height: auto; overflow: auto; padding: 0; min-width: 0; }
 .note-tools, .note-pagination { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 24px 0; }
 .markdown-body { margin-top: 30px; font: 17px/2 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif; }
 .markdown-body p { white-space: normal; margin: 20px 0; }
-.note-metadata { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.note-metadata strong { color: var(--text); font-weight: 600; }
+.note-metadata { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.note-date { display: inline-flex; align-items: center; gap: 6px; }
+.note-calendar { position: relative; width: 12px; height: 11px; flex: none; border: 1px solid currentColor; border-radius: 2px; }
+.note-calendar::before { position: absolute; top: 2px; right: 0; left: 0; border-top: 1px solid currentColor; content: ''; }
+.note-calendar::after { position: absolute; top: -2px; left: 2px; width: 1px; height: 3px; background: currentColor; box-shadow: 5px 0 currentColor; content: ''; }
+.note-date-updated .note-calendar { margin-right: 3px; }
+.note-date-updated .note-calendar::after { top: auto; right: -4px; bottom: -3px; left: auto; width: 6px; height: 6px; border: 1px solid var(--bg); border-radius: 50%; background: var(--bg); box-shadow: none; }
 .markdown-body img { display: block; max-width: 100%; max-height: 460px; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid var(--line); border-radius: 3px; }
 .markdown-body iframe { display: block; max-width: 100%; margin: 24px 0; }
 .note-image-link { display: block; width: fit-content; max-width: min(100%, 640px); margin: 24px auto; cursor: zoom-in; }
@@ -27,6 +32,7 @@ body { height: auto; overflow: auto; padding: 0; min-width: 0; }
 .markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 8px; }
 .markdown-body .pdf-link { display: inline-block; padding: 8px 0; }
 .note-pagination { border-top: 1px solid var(--line); padding-top: 20px; }
+.giscus-comments { margin: 36px 0 24px; }
 .code-block { margin: 22px 0; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: #88888808; }
 .code-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 4px 10px 4px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; letter-spacing: 1px; background: #88888808; }
 .copy-code { min-width: 60px; min-height: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: 3px; color: var(--muted); background: transparent; font-size: 12px; letter-spacing: 0; }

@@ -82,7 +82,12 @@ export function build() {
         { file: siblings[i - 1], label: '上一篇' },
         { file: siblings[i + 1], label: '下一篇' },
       ].filter(neighbor => neighbor.file);
-      const html = renderPage(fs.readFileSync(path.join(notesDir, file), 'utf8'), { file, page, findNote, findAsset, neighbors, courseChildren: courseChildren.get(file) });
+      const sourcePath = path.join(notesDir, file);
+      const stats = fs.statSync(sourcePath);
+      const html = renderPage(fs.readFileSync(sourcePath, 'utf8'), {
+        file, page, findNote, findAsset, neighbors, courseChildren: courseChildren.get(file),
+        dates: { created: stats.birthtime.toISOString(), updated: stats.mtime.toISOString() },
+      });
       fs.writeFileSync(destination(page), html);
     }
   }
