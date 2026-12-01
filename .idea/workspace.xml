@@ -4,16 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="init: init my new website.">
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+    <list default="true" id="01da74f3-3122-4168-ab35-fa532279ccd1" name="更改" comment="feat: 尝试修复在netifly上不渲染courses list的问题">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/reader/media.js" beforeDir="false" afterPath="$PROJECT_DIR$/reader/media.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/reader/notes.css" beforeDir="false" afterPath="$PROJECT_DIR$/reader/notes.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/build.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/build.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/render.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/render.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/server.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/server.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/site/notes/course.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/static.js" beforeDir="false" afterPath="$PROJECT_DIR$/static.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/render.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tests/render.test.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -69,7 +66,7 @@
       <option name="presentableId" value="Default" />
       <updated>1796125872720</updated>
       <workItem from="1796125874135" duration="1355000" />
-      <workItem from="1796129256332" duration="5864000" />
+      <workItem from="1796129256332" duration="7198000" />
     </task>
     <task id="LOCAL-00001" summary="init: init my new website.">
       <option name="closed" value="true" />
@@ -79,7 +76,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796138579395</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="feat: 修改不实时渲染courses列表的问题">
+      <option name="closed" value="true" />
+      <created>1796140321254</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796140321254</updated>
+    </task>
+    <task id="LOCAL-00003" summary="feat: 尝试修复在netifly上不渲染courses list的问题">
+      <option name="closed" value="true" />
+      <created>1796140593664</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1796140593664</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -98,6 +111,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init: init my new website." />
-    <option name="LAST_COMMIT_MESSAGE" value="init: init my new website." />
+    <MESSAGE value="feat: 修改不实时渲染courses列表的问题" />
+    <MESSAGE value="feat: 尝试修复在netifly上不渲染courses list的问题" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 尝试修复在netifly上不渲染courses list的问题" />
   </component>
 </project>

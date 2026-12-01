@@ -19,10 +19,32 @@ function walk(base, sub = '') {
   return files;
 }
 
+function noteTitle(source, fallback) {
+  const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
+  return /^#\s+(.+)$/m.exec(body)?.[1].trim() || fallback;
+}
+
+function renderCourseIndex(title, members) {
+  const links = members.map(file => {
+    const page = path.posix.basename(pagePath(file));
+    return '<li><a href="' + page.split('/').map(encodeURIComponent).join('/') + '">' +
+      noteTitle(fs.readFileSync(path.join(root, 'src/site/notes', file), 'utf8'), path.posix.parse(file).name)
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;') + '</a></li>';
+  }).join('');
+  const safeTitle = title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safeTitle} · 情栀凉橙的小破站</title>
+<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../reader/notes.css">
+</head><body><main class="note-page"><nav><a href="../../../index.html">← 返回终端</a></nav>
+<article class="markdown-body"><h1>${safeTitle}</h1><ul>${links}</ul></article></main></body></html>\n`;
+}
+
 export function build() {
   const notesDir = path.join(root, 'src/site/notes');
   const assetsDir = path.join(root, 'src/site/img/user');
   const notes = walk(notesDir).filter(file => /\.md$/i.test(file)).sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }));
+  const catalogNotes = notes.filter(file => file.toLowerCase() !== 'course.md');
   const assets = walk(assetsDir).filter(file => !/\.md$/i.test(file));
   const findNote = makeIndex(notes);
   const findAsset = makeIndex(assets);
@@ -30,12 +52,19 @@ export function build() {
   // individual notes so a newly published folder works without any setup.
   const courseItems = [];
   const courseChildren = new Map();
-  const groups = Map.groupBy(notes, file => file.includes('/') ? file.split('/')[0] : '');
+  const groups = Map.groupBy(catalogNotes.filter(file => file.includes('/')), file => path.posix.dirname(file));
+  const generatedCourses = [];
   for (const [folder, members] of groups) {
-    const home = folder && members.find(file => file.toLowerCase() === (folder + '/' + folder + '.md').toLowerCase());
-    if (home) courseChildren.set(home, members.filter(file => file !== home));
-    for (const file of home ? [home] : members) {
-      courseItems.push({ title: path.posix.parse(file).name, href: pagePath(file).split('/').map(encodeURIComponent).join('/'), action: '打开笔记 ↗' });
+    const folderName = path.posix.basename(folder);
+    const home = members.find(file => path.posix.basename(file, '.md').toLowerCase() === folderName.toLowerCase());
+    if (home) {
+      courseChildren.set(home, members.filter(file => file !== home));
+      const source = fs.readFileSync(path.join(notesDir, home), 'utf8');
+      courseItems.push({ title: noteTitle(source, folderName), href: pagePath(home).split('/').map(encodeURIComponent).join('/') });
+    } else {
+      const index = path.posix.join(folder, 'index.html');
+      generatedCourses.push({ index, title: folderName, members });
+      courseItems.push({ title: folderName, href: 'notes/' + index.split('/').map(encodeURIComponent).join('/') });
     }
   }
   const folders = Map.groupBy(notes, file => path.posix.dirname(file));
@@ -56,6 +85,10 @@ export function build() {
       const html = renderPage(fs.readFileSync(path.join(notesDir, file), 'utf8'), { file, page, findNote, findAsset, neighbors, courseChildren: courseChildren.get(file) });
       fs.writeFileSync(destination(page), html);
     }
+  }
+  for (const course of generatedCourses) {
+    const target = destination('notes/' + course.index);
+    fs.writeFileSync(target, renderCourseIndex(course.title, course.members));
   }
   for (const file of publicFiles) fs.copyFileSync(path.join(root, file), destination(file));
   const catalog = JSON.stringify(courseItems);

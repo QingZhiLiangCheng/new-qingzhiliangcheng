@@ -2,6 +2,8 @@ const output = document.querySelector('#output');
 const input = document.querySelector('#command-input');
 const form = document.querySelector('#command-form');
 const cursor = document.querySelector('#block-cursor');
+const cursorMeasure = document.querySelector('#cursor-measure');
+let composing = false;
 const screen = document.querySelector('#terminal-screen');
 const categoryLinks = document.querySelector('#category-links');
 const defaultCategoryButton = document.querySelector('#default-category');
@@ -134,7 +136,7 @@ function fillList(list, category) {
     title.href = item.href;
     title.textContent = item.title;
     row.append(title);
-    if (item.action) {
+    if (item.action && category.command !== 'courses') {
       const action = document.createElement('a');
       action.href = item.actionHref || item.href;
       action.textContent = item.action;
@@ -205,7 +207,27 @@ function runCommand(raw) {
 }
 
 function updateCursor() {
-  cursor.classList.toggle('visible', document.activeElement !== input && input.value.length === 0);
+  const start = input.selectionStart ?? input.value.length;
+  const collapsed = start === input.selectionEnd;
+  const active = document.activeElement === input && !composing && collapsed;
+  cursor.classList.toggle('visible', active || (document.activeElement !== input && input.value.length === 0));
+  input.classList.toggle('composing', composing);
+  input.classList.toggle('has-selection', !collapsed);
+  if (!active) {
+    cursor.style.transform = '';
+    return;
+  }
+  cursorMeasure.textContent = input.value.slice(0, start);
+  const position = cursorMeasure.getBoundingClientRect().width;
+  cursorMeasure.textContent = Array.from(input.value.slice(start))[0] || 'M';
+  const width = cursorMeasure.getBoundingClientRect().width;
+  const available = Math.max(0, input.clientWidth - width - 2);
+  if (position - input.scrollLeft > available) input.scrollLeft = position - available;
+  else if (position < input.scrollLeft) input.scrollLeft = position;
+  const left = Math.min(position - input.scrollLeft, available);
+  cursor.style.width = `${Math.max(width, 2)}px`;
+  cursor.style.transform = `translateX(${left}px)`;
+  cursor.classList.toggle('visible', left >= 0 && left < input.clientWidth);
 }
 
 form.addEventListener('submit', (event) => {
@@ -221,6 +243,10 @@ document.addEventListener('click', (event) => {
 input.addEventListener('input', updateCursor);
 input.addEventListener('focus', updateCursor);
 input.addEventListener('blur', updateCursor);
+for (const event of ['keyup', 'click', 'select', 'scroll']) input.addEventListener(event, updateCursor);
+document.addEventListener('selectionchange', updateCursor);
+input.addEventListener('compositionstart', () => { composing = true; updateCursor(); });
+input.addEventListener('compositionend', () => { composing = false; requestAnimationFrame(updateCursor); });
 input.addEventListener('keydown', (event) => {
   if (event.isComposing) return;
   if (event.key === 'ArrowUp' && history.length) {

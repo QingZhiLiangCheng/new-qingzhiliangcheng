@@ -88,7 +88,9 @@ a:focus-visible { outline: 1px dashed var(--text); outline-offset: 3px; }
 .error { color: #b04444; }
 #command-form { display: flex; align-items: baseline; min-height: 25px; margin-top: 12px; }
 .command-editor { position: relative; flex: 1; min-width: 0; overflow: hidden; }
-#command-input { display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); caret-color: var(--purple); padding: 0 4px 0 0; font: inherit; }
+#command-input { display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); caret-color: transparent; padding: 0 4px 0 0; font: inherit; }
+#command-input.composing, #command-input.has-selection { caret-color: var(--purple); }
+#cursor-measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: pre; font: inherit; }
 #block-cursor { position: absolute; left: 0; top: .27em; height: 1.25em; width: .6em; background: var(--purple); opacity: .65; pointer-events: none; visibility: hidden; animation: cursor-blink 1.1s steps(1, end) infinite; }
 #block-cursor.visible { visibility: visible; }
 .enter-button { display: none; border: 0; background: transparent; color: var(--text); padding: 0 6px; font: inherit; cursor: pointer; }
