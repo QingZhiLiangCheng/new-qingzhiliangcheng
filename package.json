@@ -1,0 +1,12 @@
+{
+  "name": "qingzhiliangcheng-static-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/server.mjs",
+    "start": "node scripts/server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node tests/render.test.mjs"
+  }
+}

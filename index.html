@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="description" content="情栀凉橙的个人主页。">
+  <title>情栀凉橙的小破站</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+  <main class="terminal-screen" id="terminal-screen" aria-label="个人主页终端">
+    <section class="welcome" aria-labelledby="site-title">
+      <h1 id="site-title"><span class="site-name">情栀<span class="site-orange">凉橙</span></span><span class="site-suffix">的小破站</span></h1>
+      <p class="welcome-meta"><strong>Personal Homepage</strong><span>· Version 1.0.0 · Demo</span></p>
+      <p>你好，欢迎来到我的数字角落。这里记录计算机科学的学习笔记、动手做的小项目，以及一些尚未完成的想法。</p>
+      <p>学习、构建，保持好奇。</p>
+      <nav class="welcome-links" id="category-links" aria-label="快捷入口"></nav>
+      <p>输入 <button class="inline-command" type="button" data-command="help">help</button> 查看命令，<button class="inline-command" id="default-category" type="button">courses</button> 阅读课程笔记，<button class="inline-command" type="button" data-command="clear">clear</button> 清屏。</p>
+    </section>
+
+    <div id="output" role="log" aria-label="终端输出" aria-live="polite" aria-relevant="additions"></div>
+
+    <form id="command-form" autocomplete="off">
+      <label class="prompt" for="command-input"><span class="prompt-user">guest</span><span>@QingZhiLiangCheng:</span><span class="prompt-path">~</span><span class="prompt-symbol">$</span></label>
+      <span class="command-editor">
+        <input id="command-input" aria-label="终端命令" spellcheck="false" autocapitalize="off" enterkeyhint="send" autocomplete="off">
+        <span id="block-cursor" aria-hidden="true"></span>
+      </span>
+      <button class="enter-button" type="submit" aria-label="执行命令">↵</button>
+    </form>
+  </main>
+
+  <script src="static.js"></script>
+</body>
+</html>
