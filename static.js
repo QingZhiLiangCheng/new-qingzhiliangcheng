@@ -1,8 +1,6 @@
 const output = document.querySelector('#output');
 const input = document.querySelector('#command-input');
 const form = document.querySelector('#command-form');
-const cursor = document.querySelector('#block-cursor');
-const cursorMeasure = document.querySelector('#cursor-measure');
 let composing = false;
 const screen = document.querySelector('#terminal-screen');
 const categoryLinks = document.querySelector('#category-links');
@@ -20,6 +18,7 @@ const categories = [
     items: [
       // { title: 'About me', href: 'about.html' },
     ],
+    // 在这里按 title 填写显示顺序；未列出的条目接在后面。
     order: [
       // 'about.html',
     ],
@@ -30,10 +29,10 @@ const categories = [
     syncCourses: true,
     description: '看过的一些国内外课程',
     items: [],
+    // 在这里按课程 title 填写显示顺序；未列出的新课程接在后面。
     order: [
-      // 按链接路径填写；新发现但未填写的课程会接在列表末尾。
-      // 'notes/DataBase%20Systems/CMU%2015-445%EF%BC%9ADatabase%20Systems/index.html',
-      // 'notes/CMU11785%20Introduction%20to%20Deep%20Learning/CMU11785%20Introduction%20to%20Deep%20Learning.html',
+      // 'CMU 15-445：Database Systems',
+      // 'CMU11785 Introduction to Deep Learning',
     ],
   },
   {
@@ -43,6 +42,7 @@ const categories = [
     items: [
       // { title: 'Lesson title', href: 'lessons/example.html', action: '打开笔记 ↗' },
     ],
+    // 在这里按 title 填写显示顺序；未列出的条目接在后面。
     order: [
       // 'lessons/example.html',
     ],
@@ -54,6 +54,7 @@ const categories = [
     items: [
       // { title: 'Reflection title', href: 'reflections/example.html' },
     ],
+    // 在这里按 title 填写显示顺序；未列出的条目接在后面。
     order: [
       // 'reflections/example.html',
     ],
@@ -144,10 +145,9 @@ function fillList(list, category) {
   const rows = document.createDocumentFragment();
   const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
   const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
-  const order = new Map((category.order || []).map((href, index) => [new URL(href, document.baseURI).href, index]));
+  const order = new Map((category.order || []).map((title, index) => [title, index]));
   const items = [...category.items, ...discovered].sort((a, b) =>
-    (order.get(new URL(a.href, document.baseURI).href) ?? Infinity) -
-    (order.get(new URL(b.href, document.baseURI).href) ?? Infinity));
+    (order.get(a.title) ?? Infinity) - (order.get(b.title) ?? Infinity));
   for (const item of items) {
     const row = document.createElement('li');
     const title = document.createElement('a');
@@ -225,27 +225,9 @@ function runCommand(raw) {
 }
 
 function updateCursor() {
-  const start = input.selectionStart ?? input.value.length;
-  const collapsed = start === input.selectionEnd;
-  const active = document.activeElement === input && !composing && collapsed;
-  cursor.classList.toggle('visible', active || (document.activeElement !== input && input.value.length === 0));
+  input.style.height = 'auto';
+  input.style.height = `${input.scrollHeight}px`;
   input.classList.toggle('composing', composing);
-  input.classList.toggle('has-selection', !collapsed);
-  if (!active) {
-    cursor.style.transform = '';
-    return;
-  }
-  cursorMeasure.textContent = input.value.slice(0, start);
-  const position = cursorMeasure.getBoundingClientRect().width;
-  cursorMeasure.textContent = Array.from(input.value.slice(start))[0] || 'M';
-  const width = cursorMeasure.getBoundingClientRect().width;
-  const available = Math.max(0, input.clientWidth - width - 2);
-  if (position - input.scrollLeft > available) input.scrollLeft = position - available;
-  else if (position < input.scrollLeft) input.scrollLeft = position;
-  const left = Math.min(position - input.scrollLeft, available);
-  cursor.style.width = `${Math.max(width, 2)}px`;
-  cursor.style.transform = `translateX(${left}px)`;
-  cursor.classList.toggle('visible', left >= 0 && left < input.clientWidth);
 }
 
 form.addEventListener('submit', (event) => {
@@ -267,7 +249,10 @@ input.addEventListener('compositionstart', () => { composing = true; updateCurso
 input.addEventListener('compositionend', () => { composing = false; requestAnimationFrame(updateCursor); });
 input.addEventListener('keydown', (event) => {
   if (event.isComposing) return;
-  if (event.key === 'ArrowUp' && history.length) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  } else if (event.key === 'ArrowUp' && history.length) {
     event.preventDefault();
     historyIndex = Math.max(0, historyIndex - 1);
     input.value = history[historyIndex] || '';
