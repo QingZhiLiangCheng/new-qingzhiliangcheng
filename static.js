@@ -61,7 +61,7 @@ const categories = [
       'CPP',
       'LCU算法设计与分析',
       'LCU DataStructure',
-      'Java',
+      'LCU Java',
       'LCU Web',
       'LCU Database System',
       'LCU 软件测试',
