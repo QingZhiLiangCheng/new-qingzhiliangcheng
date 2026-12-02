@@ -14,7 +14,7 @@ const defaultCategoryButton = document.querySelector('#default-category');
 const history = [];
 let historyIndex = 0;
 
-// 手写入口优先显示。syncCourses 会补上笔记目录中的课程。
+// 目录入口从笔记目录自动生成，order 控制各命令的展示顺序。
 const categories = [
   {
     command: 'about',
@@ -52,14 +52,25 @@ const categories = [
   {
     command: 'lcu lessons',
     label: 'LCU lessons',
+    syncCourses: true,
     orderOnly: true,
     description: '本科时聊城大学学校课程',
-    items: [
-      // { title: 'Lesson title', href: 'lessons/example.html', action: '打开笔记 ↗' },
-    ],
+    items: [],
     // 只显示这里列出的课程，并按此顺序排列。
     order: [
-      // 'Lesson title',
+      'CPP',
+      'LCU算法设计与分析',
+      'LCU DataStructure',
+      'LCU Java',
+      'LCU Web',
+      'LCU Database System',
+      'LCU 软件测试',
+      'LCU Operating System',
+      'LCU principles of computer composition',
+      'LCU计网',
+      'LCU软件设计和体系结构',
+      'LCU项目管理',
+      'LCU需求工程期末复习',
     ],
   },
   {
@@ -173,7 +184,7 @@ function renderList(category) {
 
 function fillList(list, category) {
   const rows = document.createDocumentFragment();
-  const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
+  const written = new Set(category.items.filter(item => item.href).map(item => new URL(item.href, document.baseURI).href));
   const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
   const order = new Map((category.order || []).map((title, index) => [title, index]));
   const items = [...category.items, ...discovered]
@@ -182,8 +193,9 @@ function fillList(list, category) {
     (order.get(a.title) ?? Infinity) - (order.get(b.title) ?? Infinity));
   for (const item of items) {
     const row = document.createElement('li');
-    const title = document.createElement('a');
-    title.href = item.href;
+    const title = document.createElement(item.href ? 'a' : 'span');
+    if (item.href) title.href = item.href;
+    else title.className = 'link-title';
     title.textContent = item.title;
     row.append(title);
     if (item.action && category.command !== 'courses') {
@@ -264,8 +276,7 @@ function updateCursor() {
 
   const start = input.selectionStart ?? input.value.length;
   const collapsed = start === input.selectionEnd;
-  const active = document.activeElement === input && !composing && collapsed;
-  cursor.classList.toggle('visible', active || (document.activeElement !== input && input.value.length === 0));
+  cursor.classList.toggle('visible', !composing && collapsed);
   if (!cursor.classList.contains('visible')) return;
 
   const style = getComputedStyle(input);
