@@ -31,8 +31,15 @@ const categories = [
     items: [],
     // 在这里按课程 title 填写显示顺序；未列出的新课程接在后面。
     order: [
-      // 'CMU 15-445：Database Systems',
-      // 'CMU11785 Introduction to Deep Learning',
+        'CSAPP Computer-System-A-Program-Perspective',
+        'CMU 15-445：Database Systems',
+        'CMU 15-721 Advanced Database Systems',
+        'CMU 15-721 Advanced Database Systems',
+        'Linear Algebra',
+        'NJU OS Operating System Design and Implementation',
+        'Computer Networking A Top-Down Approach',
+        '西电车向泉老师计算机组成原理',
+        'CMU11785 Introduction to Deep Learning',
     ],
   },
   {
