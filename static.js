@@ -1,6 +1,7 @@
 const output = document.querySelector('#output');
 const input = document.querySelector('#command-input');
 const form = document.querySelector('#command-form');
+const prompt = form.querySelector('.prompt');
 let composing = false;
 const screen = document.querySelector('#terminal-screen');
 const categoryLinks = document.querySelector('#category-links');
@@ -233,6 +234,7 @@ function runCommand(raw) {
 }
 
 function updateCursor() {
+  input.style.textIndent = `${prompt.getBoundingClientRect().width}px`;
   input.style.height = 'auto';
   input.style.height = `${input.scrollHeight}px`;
   input.classList.toggle('composing', composing);
@@ -249,6 +251,7 @@ document.addEventListener('click', (event) => {
 });
 
 input.addEventListener('input', updateCursor);
+window.addEventListener('resize', updateCursor);
 input.addEventListener('focus', updateCursor);
 input.addEventListener('blur', updateCursor);
 for (const event of ['keyup', 'click', 'select', 'scroll']) input.addEventListener(event, updateCursor);
