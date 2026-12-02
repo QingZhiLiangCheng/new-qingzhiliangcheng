@@ -302,6 +302,11 @@ form.addEventListener('submit', (event) => {
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-command]');
   if (button) runCommand(button.dataset.command);
+
+  
+  if (event.target.closest('a, button, input, textarea, select') || window.getSelection().toString()) return;
+  input.focus({ preventScroll: true });
+
 });
 
 input.addEventListener('input', updateCursor);
@@ -330,10 +335,7 @@ input.addEventListener('keydown', (event) => {
     output.replaceChildren();
   }
   updateCursor();
-});
-
-output.addEventListener('click', (event) => {
-  if (!event.target.closest('a') && !window.getSelection().toString()) input.focus();
+  
 });
 
 renderCategoryLinks();
