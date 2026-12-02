@@ -86,8 +86,9 @@ a:focus-visible { outline: 1px dashed var(--text); outline-offset: 3px; }
 .link-list a { width: fit-content; }
 .final-prompt { margin-top: 24px; }
 .error { color: #b04444; }
-#command-form { display: flex; align-items: flex-start; min-height: 25px; margin-top: 12px; }
-.command-editor { position: relative; flex: 1; min-width: 0; }
+#command-form { position: relative; display: block; min-height: 25px; margin-top: 12px; }
+#command-form > .prompt { position: absolute; top: 0; left: 0; z-index: 1; }
+.command-editor { display: block; width: 100%; min-width: 0; }
 #command-input { display: block; width: 100%; min-height: 1.85em; overflow: hidden; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); caret-color: var(--purple); padding: 0 4px 0 0; font: inherit; }
 .enter-button { display: none; border: 0; background: transparent; color: var(--text); padding: 0 6px; font: inherit; cursor: pointer; }
 .help-grid { display: grid; grid-template-columns: 150px 1fr; gap: 6px 18px; max-width: 720px; }
