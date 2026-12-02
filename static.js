@@ -2,6 +2,11 @@ const output = document.querySelector('#output');
 const input = document.querySelector('#command-input');
 const form = document.querySelector('#command-form');
 const prompt = form.querySelector('.prompt');
+const cursor = document.querySelector('#block-cursor');
+const cursorMeasure = document.createElement('div');
+cursorMeasure.className = 'cursor-measure';
+cursorMeasure.setAttribute('aria-hidden', 'true');
+document.body.append(cursorMeasure);
 let composing = false;
 const screen = document.querySelector('#terminal-screen');
 const categoryLinks = document.querySelector('#category-links');
@@ -28,13 +33,13 @@ const categories = [
     command: 'courses',
     label: 'Courses',
     syncCourses: true,
+    orderOnly: true,
     description: '看过的一些国内外课程',
     items: [],
-    // 在这里按课程 title 填写显示顺序；未列出的新课程接在后面。
+    // 只显示这里列出的课程，并按此顺序排列。
     order: [
         'CSAPP Computer-System-A-Program-Perspective',
         'CMU 15-445：Database Systems',
-        'CMU 15-721 Advanced Database Systems',
         'CMU 15-721 Advanced Database Systems',
         'Linear Algebra',
         '考研线性代数',
@@ -47,19 +52,35 @@ const categories = [
   {
     command: 'lcu lessons',
     label: 'LCU lessons',
+    orderOnly: true,
     description: '本科时聊城大学学校课程',
     items: [
       // { title: 'Lesson title', href: 'lessons/example.html', action: '打开笔记 ↗' },
     ],
-    // 在这里按 title 填写显示顺序；未列出的条目接在后面。
+    // 只显示这里列出的课程，并按此顺序排列。
     order: [
-      // 'lessons/example.html',
+      // 'Lesson title',
+    ],
+  },
+  {
+    command: 'projects',
+    label: 'Projects',
+    orderOnly: true,
+    description: '个人项目',
+    heading: 'Projects',
+    items: [
+      // { title: 'Project title', href: 'projects/example.html' },
+    ],
+    // 只显示这里列出的项目，并按此顺序排列。
+    order: [
+      // 'Project title',
     ],
   },
   {
     command: 'reflections',
     label: 'Reflections',
-    description: '',
+    orderOnly: true,
+    description: '记录一些周记、总结、随笔以及奇怪的想法',
     items: [
       // { title: 'Reflection title', href: 'reflections/example.html' },
     ],
@@ -155,7 +176,9 @@ function fillList(list, category) {
   const written = new Set(category.items.map(item => new URL(item.href, document.baseURI).href));
   const discovered = category.syncCourses ? courses.filter(item => !written.has(new URL(item.href, document.baseURI).href)) : [];
   const order = new Map((category.order || []).map((title, index) => [title, index]));
-  const items = [...category.items, ...discovered].sort((a, b) =>
+  const items = [...category.items, ...discovered]
+    .filter(item => !category.orderOnly || order.has(item.title))
+    .sort((a, b) =>
     (order.get(a.title) ?? Infinity) - (order.get(b.title) ?? Infinity));
   for (const item of items) {
     const row = document.createElement('li');
@@ -238,6 +261,26 @@ function updateCursor() {
   input.style.height = 'auto';
   input.style.height = `${input.scrollHeight}px`;
   input.classList.toggle('composing', composing);
+
+  const start = input.selectionStart ?? input.value.length;
+  const collapsed = start === input.selectionEnd;
+  const active = document.activeElement === input && !composing && collapsed;
+  cursor.classList.toggle('visible', active || (document.activeElement !== input && input.value.length === 0));
+  if (!cursor.classList.contains('visible')) return;
+
+  const style = getComputedStyle(input);
+  for (const property of ['font', 'lineHeight', 'letterSpacing', 'wordSpacing', 'padding', 'textIndent', 'tabSize']) {
+    cursorMeasure.style[property] = style[property];
+  }
+  cursorMeasure.style.width = `${input.clientWidth}px`;
+  cursorMeasure.replaceChildren(document.createTextNode(input.value.slice(0, start)));
+  const marker = document.createElement('span');
+  marker.textContent = Array.from(input.value.slice(start))[0] || ' ';
+  cursorMeasure.append(marker);
+  const markerRect = marker.getBoundingClientRect();
+  const measureRect = cursorMeasure.getBoundingClientRect();
+  cursor.style.left = `${markerRect.left - measureRect.left}px`;
+  cursor.style.top = `${markerRect.top - measureRect.top}px`;
 }
 
 form.addEventListener('submit', (event) => {
