@@ -36,6 +36,7 @@ const categories = [
         'CMU 15-721 Advanced Database Systems',
         'CMU 15-721 Advanced Database Systems',
         'Linear Algebra',
+        '考研线性代数',
         'NJU OS Operating System Design and Implementation',
         'Computer Networking A Top-Down Approach',
         '西电车向泉老师计算机组成原理',
